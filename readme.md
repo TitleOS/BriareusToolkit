@@ -10,7 +10,39 @@ A collection of Python utilities for interfacing with Xbox GIP (GameInput Protoc
 
 ## Scripts
 
-### `check_controoller_firmware.py`
+### `list_gip_devices.py`
+
+List GIP (GameInput Protocol) devices by their Win32 device paths.
+
+**What it does:**
+- Uses PowerShell to enumerate HID devices via `Get-PnpDevice`
+- Filters devices based on the class `HIDClass` and matches the `FriendlyName` with 'Xbox', 'Gamepad', or 'Controller'
+- Extracts the `InstanceId` and converts it to a Win32 device path (e.g., `\\?\...`)
+
+**Usage:**
+```
+python list_gip_devices.py [--all]
+```
+
+---
+
+### `get_radio_fw.py`
+
+Reads the accessory radio firmware and driver version from a single GIP device using its path.
+
+**What it does:**
+- Opens a device handle to the specified GIP device path
+- Issues `IOCTL 0x40001C20` (`GetAccRadioFWAndDriverVersion`) to the device
+- Parses the 28-byte response buffer to display the firmware and driver version numbers (major.minor.build.revision)
+
+**Usage:**
+```
+python get_radio_fw.py
+```
+
+---
+
+### `check_controller_firmware.py`
 
 Enumerates connected GIP controllers and checks whether each one's firmware meets the minimum version thresholds hardcoded in the original toolchain.
 
@@ -143,4 +175,4 @@ These tools were reverse engineered from a Microsoft Xbox controller firmware up
 
 ## License
 
-This project is provided for research and interoperability purposes. All IOCTL codes, buffer layouts, and protocol details were obtained through independent reverse engineering. No proprietary code or assets are included.
+Mozilla Public License modified with CC. See license.md.

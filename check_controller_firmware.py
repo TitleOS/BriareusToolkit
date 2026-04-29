@@ -1,5 +1,5 @@
 """
-check_xiphos_firmware.py
+check_controller_firmware.py
 
 Mirrors the firmware version check logic from FUN_140005bfc / FUN_1400299c8.
 
@@ -15,7 +15,7 @@ Requirements:
     Python 3.8+, Windows only (uses ctypes + Win32 APIs).
 
 Usage:
-    python check_xiphos_firmware.py
+    python check_controller_firmware.py
 """
 
 import ctypes
