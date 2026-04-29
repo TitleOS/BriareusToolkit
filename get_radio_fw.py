@@ -134,7 +134,7 @@ if __name__ == "__main__":
     # Replace with the actual device path for your GIP/Xbox accessory device.
     # You can enumerate candidate paths with SetupDiGetDeviceInterfaceDetail or
     # by looking at the interface GUID the original tool uses in FUN_140026f40.
-    DEVICE_PATH = input("Enter the GIP device path (e.g. \\\\?\\HID#VID_045E&PID_xxxx&...): ")
+    DEVICE_PATH = "\\\\.\\XboxGIP_Admin"
 
     handle = open_gip_device(DEVICE_PATH)
     try:
