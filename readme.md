@@ -3,8 +3,9 @@
 A collection of Python utilities for interfacing with Xbox GIP (GameInput Protocol) controllers on Windows. These tools were developed through static analysis of the Xbox accessory firmware update toolchain using Ghidra, and implement the same IOCTL-level logic used internally by Microsoft's tooling.
 
 > **Platform:** Windows only  
-> **Python:** 3.8+  
-> **Privileges:** Some operations may require running as Administrator depending on your driver configuration.
+> **Python:** 3.8+ (64-bit supported)
+> **Hardware Required:** You **must** use the official **Xbox Wireless Adapter for Windows** (the USB dongle) or a PC with built-in Xbox Wireless. These scripts rely on proprietary "Accessory Radio" commands (`IOCTL 0x40001C20`) that are only exposed by the `xinputhid.sys` driver. Standard USB cable and Bluetooth connections use different drivers that do not support these IOCTLs.
+> **Privileges:** You **must** run these scripts as `NT AUTHORITY\SYSTEM`. The driver interface (`\\.\XboxGIP_Admin`) is secured with a Security Descriptor that requires the `xboxAccessoryManagement` UWP capability SID. Standard Administrator prompts will fail with `[WinError 5] Access is denied`. Use a tool like [PsExec](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) (`psexec -s -i cmd.exe`) to run the scripts. You may also need to stop the background Xbox Accessory Management Service (`net stop XboxGipSvc`) to free the handle.
 
 ---
 
@@ -57,12 +58,12 @@ Enumerates connected GIP controllers and checks whether each one's firmware meet
 
 | Family | Green (odd type) | Xiphos (even type) | Min FW (Xiphos) |
 |--------|-----------------|-------------------|-----------------|
-| Langley | Type 1 | Type 2 | minor ≥ 0x957 |
-| Troy | Type 3 | Type 4 | minor ≥ 0x957 |
+| Langley | Type 1 | Type 2 | minor >= 0x957 |
+| Troy | Type 3 | Type 4 | minor >= 0x957 |
 | Crete | Type 5 | Type 6 | minor > 0x751, or == 0x750 with build > 0 |
 | Spider | Type 7 | Type 8 | minor > 0x5E2, or == 0x5E2 with build > 0xB |
-| Zephyrus | Type 9 | Type 10 | minor ≥ 0x690 |
-| Delphi | Type 11 | Type 12 | minor ≥ 0x690 |
+| Zephyrus | Type 9 | Type 10 | minor >= 0x690 |
+| Delphi | Type 11 | Type 12 | minor >= 0x690 |
 
 Green controllers are never flagged as outdated — this matches the original binary's behavior exactly.
 

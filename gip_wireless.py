@@ -186,6 +186,28 @@ assert ctypes.sizeof(WirelessDeviceListBuffer) == 2 + 16 * 8, \
 assert ctypes.sizeof(WirelessDeviceListBuffer) <= WIRELESS_DEVICE_LIST_SIZE, \
     f"WirelessDeviceListBuffer ({ctypes.sizeof(WirelessDeviceListBuffer)}) exceeds IOCTL output size ({WIRELESS_DEVICE_LIST_SIZE})"
 
+# ── ctypes signatures ─────────────────────────────────────────────────────────
+
+setupapi.SetupDiGetClassDevsW.restype = ctypes.c_void_p
+setupapi.SetupDiGetClassDevsW.argtypes = [ctypes.POINTER(GUID), ctypes.c_wchar_p, ctypes.c_void_p, wt.DWORD]
+
+setupapi.SetupDiEnumDeviceInterfaces.restype = wt.BOOL
+setupapi.SetupDiEnumDeviceInterfaces.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(GUID), wt.DWORD, ctypes.c_void_p]
+
+setupapi.SetupDiGetDeviceInterfaceDetailW.restype = wt.BOOL
+setupapi.SetupDiGetDeviceInterfaceDetailW.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD), ctypes.c_void_p]
+
+setupapi.SetupDiDestroyDeviceInfoList.restype = wt.BOOL
+setupapi.SetupDiDestroyDeviceInfoList.argtypes = [ctypes.c_void_p]
+
+kernel32.CreateFileW.restype = ctypes.c_void_p
+kernel32.CreateFileW.argtypes = [ctypes.c_wchar_p, wt.DWORD, wt.DWORD, ctypes.c_void_p, wt.DWORD, wt.DWORD, ctypes.c_void_p]
+
+kernel32.DeviceIoControl.restype = wt.BOOL
+kernel32.DeviceIoControl.argtypes = [ctypes.c_void_p, wt.DWORD, ctypes.c_void_p, wt.DWORD, ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD), ctypes.c_void_p]
+
+kernel32.CloseHandle.restype = wt.BOOL
+kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
 
 # ── GUID helpers ──────────────────────────────────────────────────────────────
 
@@ -254,6 +276,9 @@ def enumerate_gip_paths(guid_str: str = GIP_INTERFACE_GUID) -> list[str]:
             idx += 1
     finally:
         setupapi.SetupDiDestroyDeviceInfoList(hdev)
+
+    if not paths:
+        paths.append(r"\\.\XboxGIP_Admin")
 
     return paths
 

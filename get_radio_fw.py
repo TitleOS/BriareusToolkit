@@ -40,6 +40,17 @@ class RadioVersionBuffer(ctypes.Structure):
 assert ctypes.sizeof(RadioVersionBuffer) == INPUT_OUTPUT_SIZE, \
     f"Buffer size mismatch: {ctypes.sizeof(RadioVersionBuffer)} != {INPUT_OUTPUT_SIZE}"
 
+# ── ctypes signatures ─────────────────────────────────────────────────────────
+kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+kernel32.CreateFileW.restype = ctypes.c_void_p
+kernel32.CreateFileW.argtypes = [ctypes.c_wchar_p, wt.DWORD, wt.DWORD, ctypes.c_void_p, wt.DWORD, wt.DWORD, ctypes.c_void_p]
+
+kernel32.DeviceIoControl.restype = wt.BOOL
+kernel32.DeviceIoControl.argtypes = [ctypes.c_void_p, wt.DWORD, ctypes.c_void_p, wt.DWORD, ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD), ctypes.c_void_p]
+
+kernel32.CloseHandle.restype = wt.BOOL
+kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+
 
 def open_gip_device(device_path: str) -> wt.HANDLE:
     """
@@ -50,7 +61,6 @@ def open_gip_device(device_path: str) -> wt.HANDLE:
         \\\\?\\HID#VID_045E&PID_xxxx&...
     or the symbolic link used by the original tool via FUN_140026f40.
     """
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
     GENERIC_READ  = 0x80000000
     GENERIC_WRITE = 0x40000000
@@ -92,7 +102,6 @@ def get_acc_radio_fw_and_driver_version(device_handle: wt.HANDLE) -> dict:
     Raises:
         OSError on DeviceIoControl failure.
     """
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
     buf = RadioVersionBuffer()
     buf.command_magic = COMMAND_MAGIC

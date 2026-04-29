@@ -169,6 +169,28 @@ class RadioVersionBuffer(ctypes.Structure):
 
 assert ctypes.sizeof(RadioVersionBuffer) == INPUT_OUTPUT_SIZE
 
+# ── ctypes signatures ─────────────────────────────────────────────────────────
+setupapi.SetupDiGetClassDevsW.restype = ctypes.c_void_p
+setupapi.SetupDiGetClassDevsW.argtypes = [ctypes.POINTER(GUID), ctypes.c_wchar_p, ctypes.c_void_p, wt.DWORD]
+
+setupapi.SetupDiEnumDeviceInterfaces.restype = wt.BOOL
+setupapi.SetupDiEnumDeviceInterfaces.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(GUID), wt.DWORD, ctypes.POINTER(SP_DEVICE_INTERFACE_DATA)]
+
+setupapi.SetupDiGetDeviceInterfaceDetailW.restype = wt.BOOL
+setupapi.SetupDiGetDeviceInterfaceDetailW.argtypes = [ctypes.c_void_p, ctypes.POINTER(SP_DEVICE_INTERFACE_DATA), ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD), ctypes.c_void_p]
+
+setupapi.SetupDiDestroyDeviceInfoList.restype = wt.BOOL
+setupapi.SetupDiDestroyDeviceInfoList.argtypes = [ctypes.c_void_p]
+
+kernel32.CreateFileW.restype = ctypes.c_void_p
+kernel32.CreateFileW.argtypes = [ctypes.c_wchar_p, wt.DWORD, wt.DWORD, ctypes.c_void_p, wt.DWORD, wt.DWORD, ctypes.c_void_p]
+
+kernel32.DeviceIoControl.restype = wt.BOOL
+kernel32.DeviceIoControl.argtypes = [ctypes.c_void_p, wt.DWORD, ctypes.c_void_p, wt.DWORD, ctypes.c_void_p, wt.DWORD, ctypes.POINTER(wt.DWORD), ctypes.c_void_p]
+
+kernel32.CloseHandle.restype = wt.BOOL
+kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+
 
 # ── GUID parsing ──────────────────────────────────────────────────────────────
 def parse_guid(guid_str: str) -> GUID:
@@ -244,9 +266,9 @@ def enumerate_gip_device_paths(guid_str: str) -> list[str]:
             # Allocate and fetch detail.
             buf = ctypes.create_string_buffer(required.value)
             detail = ctypes.cast(buf, ctypes.POINTER(SP_DEVICE_INTERFACE_DETAIL_DATA_W))
-            # cbSize must be sizeof the fixed header, not the buffer.
-            detail.contents.cbSize = ctypes.sizeof(SP_DEVICE_INTERFACE_DETAIL_DATA_W) + \
-                                     ctypes.sizeof(ctypes.c_wchar) - 1
+            # cbSize must be 8 on 64-bit, 5 on 32-bit.
+            import struct
+            detail.contents.cbSize = 8 if struct.calcsize("P") == 8 else 5
 
             ok = setupapi.SetupDiGetDeviceInterfaceDetailW(
                 hdevinfo,
@@ -262,6 +284,9 @@ def enumerate_gip_device_paths(guid_str: str) -> list[str]:
             idx += 1
     finally:
         setupapi.SetupDiDestroyDeviceInfoList(hdevinfo)
+
+    if not paths:
+        paths.append(r"\\.\XboxGIP_Admin")
 
     return paths
 
