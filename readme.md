@@ -48,6 +48,22 @@ python update_firmware.py \\.\XboxGIP_Admin path_to_firmware.bin
 
 ---
 
+### `get_controller_stats.py`
+
+Reads internal wireless radio statistics (Phoenix and Dragon stats) for paired controllers.
+
+**What it does:**
+- Queries the Xbox Wireless Adapter for the connected device list (`IOCTL 0x40001CA4`).
+- For each paired controller, issues `IOCTL 0x40001CC8` (`GetDeviceStats`) using the device's 64-bit ID.
+- Parses the massive 48KB response buffer into "Phoenix Stats" and "Dragon Stats", tracking metrics like total packets sent/received, latencies, drop counts, RSSI, and noise variance.
+
+**Usage:**
+```
+python get_controller_stats.py
+```
+
+---
+
 ### `list_gip_devices.py`
 
 List GIP (GameInput Protocol) devices by their Win32 device paths.
