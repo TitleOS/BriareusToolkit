@@ -7,9 +7,46 @@ A collection of Python utilities for interfacing with Xbox GIP (GameInput Protoc
 > **Hardware Required:** You **must** use the official **Xbox Wireless Adapter for Windows** (the USB dongle) or a PC with built-in Xbox Wireless. These scripts rely on proprietary "Accessory Radio" commands (`IOCTL 0x40001C20`) that are only exposed by the `xinputhid.sys` driver. Standard USB cable and Bluetooth connections use different drivers that do not support these IOCTLs.
 > **Privileges:** You **must** run these scripts as `NT AUTHORITY\SYSTEM`. The driver interface (`\\.\XboxGIP_Admin`) is secured with a Security Descriptor that requires the `xboxAccessoryManagement` UWP capability SID. Standard Administrator prompts will fail with `[WinError 5] Access is denied`. Use a tool like [PsExec](https://learn.microsoft.com/en-us/sysinternals/downloads/psexec) (`psexec -s -i cmd.exe`) to run the scripts. You may also need to stop the background Xbox Accessory Management Service (`net stop XboxGipSvc`) to free the handle.
 
+⚠️ **WARNING - DISCLAIMER OF LIABILITY** ⚠️
+> **DO NOT USE THESE SCRIPTS TO FLASH PRODUCTION HARDWARE UNLESS YOU KNOW EXACTLY WHAT YOU ARE DOING.** Writing incorrect firmware or interrupting the update state machine will permanently brick your controller. The authors are not responsible for damaged hardware, voided warranties, or any other loss resulting from the use of this toolkit. Use at your own risk.
+
 ---
 
 ## Scripts
+
+### `parse_manifest.py`
+
+Parses and prints the global header and component chunk structures from a proprietary Xbox firmware `.bin` file.
+
+**What it does:**
+- Validates the `rdhm` file magic.
+- Prints the global firmware version, file size, and component count.
+- Enumerates each firmware component (chunk), printing its ID, offset within the `.bin` file, raw size, and version metadata.
+
+**Usage:**
+```
+python parse_manifest.py path_to_firmware.bin
+```
+
+---
+
+### `update_firmware.py`
+
+A structural Python implementation of the `FUN_140001b2c` firmware update state machine.
+
+**What it does:**
+- Parses a given firmware `.bin` manifest file.
+- Issues `IOCTL 0x40001C34` commands to `\\.\XboxGIP_Admin`.
+- Steps through the state machine: sending `PrepareForUpdate`, chunking component data into 56-byte `WRITE_BLOCK` payloads, and finalizing the flash with `CompleteUpdate` and `Reset`.
+
+> **Note:** This is an experimental structural wrapper based on static analysis. To execute a safe flash, you must capture a USB trace of an official update to verify exact byte alignments within the `UpdateCommandBuffer.data` field before running this against live hardware.
+
+**Usage:**
+```
+python update_firmware.py \\.\XboxGIP_Admin path_to_firmware.bin
+```
+
+---
 
 ### `list_gip_devices.py`
 
